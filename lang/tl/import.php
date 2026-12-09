@@ -1,0 +1,38 @@
+<?php
+declare(strict_types=1);
+
+// Mag-import ng empleyado mula sa Excel file (admin/import.php).
+return [
+    'import.title' => 'Mag-import ng empleyado',
+    'import.subtitle' => 'Magdagdag ng maraming empleyado nang sabay mula sa Excel file.',
+    'import.steps' => 'Mga hakbang ng import',
+    'import.step_upload' => 'Mag-upload',
+    'import.step_check' => 'Suriin',
+    'import.step_done' => 'Tapos',
+    'import.upload_title' => 'I-upload ang Excel file',
+    'import.file' => 'Excel file (.xlsx)',
+    'import.file_help' => 'Hanggang {max} row bawat file.',
+    'import.check_file' => 'Suriin ang file',
+    'import.how_title' => 'Paano ito gumagana',
+    'import.how_1' => 'I-download ang template at punan ng isang row bawat empleyado.',
+    'import.how_2' => 'Sinusuri muna ang bawat row. Walang ginagawang account hanggang sa magkumpirma ka.',
+    'import.how_3' => 'Bawat bagong empleyado ay makakatanggap ng imbitasyon sa email para itakda ang password.',
+    'import.columns_label' => 'Mga column sa template:',
+    'import.download_template' => 'I-download ang template',
+    'import.check_title' => 'Resulta ng pagsusuri',
+    'import.all_valid' => 'Handa nang i-import ang lahat ng row.',
+    'import.some_invalid' => '{valid} row ang handa. {invalid} row ang may problema at kailangang ayusin sa file.',
+    'import.line' => 'Row',
+    'import.result' => 'Resulta',
+    'import.ready' => 'Handa',
+    'import.upload_again' => 'Mag-upload ng ibang file',
+    'import.create_n' => 'Gumawa ng {n} empleyado',
+    'import.confirm_text' => 'Gumawa ng {n} empleyado at magpadala ng imbitasyon sa email?',
+    'import.err_too_many' => 'Sobrang dami ng row sa file. Hanggang {max} row lang bawat file.',
+    'import.err_bad_file' => 'Hindi mabasa ang file. Gamitin ang Excel template at subukan ulit.',
+    'import.err_columns' => 'Kulang ang mga column na ito: {columns}.',
+    'import.err_empty' => 'Walang row na maiimport sa file.',
+    'import.err_duplicate' => 'Ginagamit na ang email na ito sa row {line} ng file.',
+    'import.done' => 'Nakagawa ng {created} empleyado. Nilaktawan ang {skipped}.',
+    'import.mail_failed' => 'Hindi naipadala ang imbitasyon sa {n} empleyado. Ipadala muli mula sa pahina ng empleyado.',
+];

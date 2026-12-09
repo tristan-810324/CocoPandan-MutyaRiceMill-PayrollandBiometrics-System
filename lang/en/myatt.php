@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+
+// My attendance page for employees (employee/attendance.php).
+return [
+    'myatt.subtitle' => 'Every punch and the status of each day. Ask for a fix when a punch is missing.',
+    'myatt.sections' => 'Attendance sections',
+    'myatt.tab_days' => 'Days',
+    'myatt.tab_fix' => 'Fix a missing punch',
+    'myatt.sent_ok' => 'Your correction request was sent to the approver.',
+    'myatt.stat_ot' => 'Approved overtime',
+    'myatt.prev_month' => 'Previous month',
+    'myatt.this_month' => 'This month',
+    'myatt.next_month' => 'Next month',
+    'myatt.days_title' => 'Day by day',
+    'myatt.days_help' => 'Grey rows are rest days, days off, or days that have not come yet.',
+    'myatt.col_shift' => 'Shift',
+    'myatt.col_ot' => 'Overtime',
+    'myatt.no_record' => 'No record',
+    'myatt.fix_title' => 'Ask for a correction',
+    'myatt.fix_help' => 'Use this when you forgot to punch, or the device did not record a punch.',
+    'myatt.reason_help' => 'At least 5 characters. Say what happened.',
+    'myatt.evidence_help' => 'Optional. A photo or PDF, up to 8 MB, for example a note from your supervisor.',
+    'myatt.send_request' => 'Send request',
+    'myatt.fix_rules_title' => 'How it works',
+    'myatt.fix_rule_1' => 'Ask within {hours} hours after the scheduled end of your shift.',
+    'myatt.fix_rule_2' => 'An Admin decides your request. The Owner decides the requests of Admins.',
+    'myatt.fix_rule_3' => 'Days in a final payroll period cannot be changed. Ask Finance to reopen the period if needed.',
+    'myatt.my_requests' => 'My requests',
+    'myatt.my_requests_help' => 'The status of every correction you have asked for.',
+    'myatt.no_requests' => 'No requests yet',
+    'myatt.no_requests_text' => 'Your correction requests will appear here.',
+    'myatt.filed_when' => 'Filed {when}',
+    'myatt.decision_note' => 'Note: {note}',
+];

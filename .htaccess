@@ -1,3 +1,18 @@
-<Files ".env">
-    Require all denied
-</Files>
+# Mutya Rice Mill: root rules
+Options -Indexes
+
+# Never serve config, SQL, docs, logs, or backup files
+<FilesMatch "\.(env|sql|md|log|bak|ini|lock|sh|dist|old)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "same-origin"
+</IfModule>

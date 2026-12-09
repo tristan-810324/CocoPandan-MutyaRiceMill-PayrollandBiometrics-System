@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+
+// Validation messages for the government rates the Owner enters (lib/GovRates.php).
+return [
+    'rates.err_agency' => 'Choose a valid agency.',
+    'rates.err_field' => 'The value for {field} is missing or is not a number.',
+    'rates.err_rate' => 'The rate {field} cannot be more than 1 (use 0.045 for 4.5%).',
+    'rates.err_range' => 'The minimum cannot be higher than the maximum, and the step must be above zero.',
+    'rates.err_brackets' => 'Enter at least one tax bracket, listed from lowest to highest without overlap.',
+    'rates.subtitle' => 'Government contribution and withholding tables, each with its effective date.',
+    'rates.agency_sss' => 'SSS',
+    'rates.agency_sss_help' => 'Monthly salary credit brackets and contribution rates.',
+    'rates.agency_philhealth' => 'PhilHealth',
+    'rates.agency_philhealth_help' => 'Premium rate and the floor and ceiling of the base salary.',
+    'rates.agency_pagibig' => 'Pag-IBIG',
+    'rates.agency_pagibig_help' => 'Employee and employer rates with the monthly cap.',
+    'rates.agency_bir' => 'BIR withholding tax',
+    'rates.agency_bir_help' => 'Semi-monthly tax brackets.',
+    'rates.none_title' => 'No table yet',
+    'rates.none_text' => 'Ask the Owner to enter the current table.',
+    'rates.col_effective' => 'Effective from',
+    'rates.col_notes' => 'Notes',
+    'rates.col_verified' => 'Verified',
+    'rates.show_values' => 'Show values',
+    'rates.not_verified' => 'Not verified',
+    'rates.mark_verified' => 'Mark as verified',
+    'rates.verify_confirm' => 'Confirm that this table matches the official source?',
+    'rates.verified_ok' => 'Table marked as verified.',
+    'rates.unverified_title' => 'Tables need checking',
+    'rates.unverified_text' => '{count} table(s) are not verified against the official source. Verify them before the first payroll.',
+    'rates.last_verified' => 'Last verified',
+    'rates.never_verified' => 'Never verified.',
+    'rates.official_note' => 'Check each table against the official SSS, PhilHealth, Pag-IBIG, and BIR sources before you rely on it.',
+];

@@ -1,0 +1,13 @@
+{
+  "name": "mutya-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser end-to-end checks for Mutya Rice Mill (test server + mutya_test only)",
+  "scripts": {
+    "test": "npm run reset-db && node e2e.js",
+    "reset-db": "bash reset-test-db.sh"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}

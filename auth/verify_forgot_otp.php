@@ -22,180 +22,176 @@ if (!isset($_SESSION['reset_email'])) {
 $email = $_SESSION['reset_email'];
 
 // --- LOGIC PARA SA RESEND OTP ---
-if (isset($_GET['resend']) && $_GET['resend'] == '1') {
-    $new_otp = rand(100000, 999999);
-    $new_expiry = date('Y-m-d H:i:s', strtotime('+10 minutes'));
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'resend') {
+    $resend_after = $_SESSION['reset_otp_resend_after'] ?? 0;
+    if ($resend_after > time()) {
+        $error = "Please wait before requesting another code.";
+    } else {
+        $new_otp = (string) random_int(100000, 999999);
+        $new_expiry = date('Y-m-d H:i:s', strtotime('+10 minutes'));
+        $update = $conn->prepare("UPDATE users SET otp = ?, otp_expires_at = ? WHERE email = ?");
+        $update->bind_param("sss", $new_otp, $new_expiry, $email);
 
-    $update = $conn->prepare("UPDATE users SET otp = ?, otp_expires_at = ? WHERE email = ?");
-    $update->bind_param("sss", $new_otp, $new_expiry, $email);
+        if ($update->execute()) {
+            $_SESSION['reset_otp_resend_after'] = time() + 60;
+            $mail = new PHPMailer(true);
+            try {
+                $mail->isSMTP();
+                $mail->Host = app_env('MAIL_HOST');
+                $mail->SMTPAuth = true;
+                $mail->Username = app_env('MAIL_USERNAME');
+                $mail->Password = app_env('MAIL_PASSWORD_RECOVERY');
+                $mail->SMTPSecure = app_env('MAIL_ENCRYPTION') === 'tls'
+                    ? PHPMailer::ENCRYPTION_STARTTLS
+                    : app_env('MAIL_ENCRYPTION');
+                $mail->Port = (int) app_env('MAIL_PORT');
 
-    if ($update->execute()) {
-        $mail = new PHPMailer(true);
-        try {
-            $mail->isSMTP();
-            $mail->Host = app_env('MAIL_HOST');
-            $mail->SMTPAuth = true;
-            $mail->Username = app_env('MAIL_USERNAME');
-            $mail->Password = app_env('MAIL_PASSWORD_RECOVERY');
-            $mail->SMTPSecure = app_env('MAIL_ENCRYPTION') === 'tls'
-                ? PHPMailer::ENCRYPTION_STARTTLS
-                : app_env('MAIL_ENCRYPTION');
-            $mail->Port = (int) app_env('MAIL_PORT');
-
-            $mail->setFrom(app_env('MAIL_FROM_RECOVERY'), app_env('MAIL_FROM_NAME'));
-            $mail->addAddress($email);
-
-            $mail->isHTML(true);
-            $mail->Subject = 'New Verification Code - Mutya Rice Mill';
-            $mail->Body = "
-                <div style='font-family: Arial, sans-serif; padding: 20px; border: 1px solid #064E3B; border-radius: 10px;'>
-                    <h2 style='color: #064E3B;'>Mutya Rice Mill ®</h2>
-                    <p>Your new verification code is:</p>
-                    <div style='background: #F3F4F6; padding: 20px; text-align: center; border-radius: 8px;'>
-                        <h1 style='letter-spacing: 8px; color: #064E3B; margin: 0;'>$new_otp</h1>
-                    </div>
-                    <p style='margin-top: 20px; font-size: 12px; color: #666;'>This code is valid for 10 minutes.</p>
-                </div>";
-            $mail->send();
-            $success = "A new code has been sent to your email.";
-        } catch (Exception $e) {
-            $error = "Failed to resend code. Mailer Error: {$mail->ErrorInfo}";
+                $mail->setFrom(app_env('MAIL_FROM_RECOVERY'), app_env('MAIL_FROM_NAME'));
+                $mail->addAddress($email);
+                $mail->isHTML(true);
+                $mail->Subject = 'New Verification Code - Mutya Rice Mill';
+                $mail->Body = "
+                    <div style='font-family: Arial, sans-serif; padding: 20px; border: 1px solid #175529; border-radius: 10px;'>
+                        <h2 style='color: #175529;'>Mutya Rice Mill</h2>
+                        <p>Your new verification code is:</p>
+                        <div style='background: #F3F4F6; padding: 20px; text-align: center; border-radius: 8px;'>
+                            <h1 style='letter-spacing: 8px; color: #175529; margin: 0;'>$new_otp</h1>
+                        </div>
+                        <p style='margin-top: 20px; font-size: 12px; color: #666;'>This code is valid for 10 minutes.</p>
+                    </div>";
+                $mail->send();
+                $success = "A new code has been sent to your email.";
+            } catch (Exception $e) {
+                $error = "Could not send your verification code. Please try again.";
+            }
+        } else {
+            $error = "We couldn't create a new verification code. Please try again.";
         }
     }
 }
 
 // --- LOGIC PARA SA VERIFY OTP ---
-if ($_SERVER["REQUEST_METHOD"] == "POST" && !isset($_GET['resend'])) {
-    $user_otp = implode('', $_POST['otp'] ?? []);
-
-    $stmt = $conn->prepare("SELECT id, otp_expires_at FROM users WHERE email = ? AND otp = ?");
-    $stmt->bind_param("ss", $email, $user_otp);
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    if ($result->num_rows > 0) {
-        $user = $result->fetch_assoc();
-        $now = date('Y-m-d H:i:s');
-
-        if ($now <= $user['otp_expires_at']) {
-            $_SESSION['otp_verified'] = true; 
-            header("Location: new_password.php");
-            exit();
-        } else {
-            $error = "The code has expired. Please request a new one.";
+if ($_SERVER["REQUEST_METHOD"] == "POST" && ($_POST['action'] ?? '') !== 'resend') {
+    $otp_parts = $_POST['otp'] ?? [];
+    $user_otp = '';
+    if (is_array($otp_parts) && count($otp_parts) === 6) {
+        foreach ($otp_parts as $digit) {
+            if (!is_string($digit) || !preg_match('/^\d$/', $digit)) {
+                $user_otp = '';
+                break;
+            }
+            $user_otp .= $digit;
         }
+    }
+
+    if (!preg_match('/^\d{6}$/', $user_otp)) {
+        $error = "Enter the complete six-digit verification code.";
     } else {
-        $error = "Invalid verification code. Please try again.";
+        $stmt = $conn->prepare("SELECT id, otp_expires_at FROM users WHERE email = ? AND otp = ?");
+        $stmt->bind_param("ss", $email, $user_otp);
+        $stmt->execute();
+        $result = $stmt->get_result();
+
+        if ($result->num_rows > 0) {
+            $user = $result->fetch_assoc();
+            $now = date('Y-m-d H:i:s');
+
+            if ($user['otp_expires_at'] && $now <= $user['otp_expires_at']) {
+                session_regenerate_id(true);
+                $_SESSION['otp_verified'] = true;
+                header("Location: new_password.php");
+                exit();
+            }
+            $error = "The code has expired. Please request a new one.";
+        } else {
+            $error = "Invalid verification code. Please try again.";
+        }
     }
 }
+require_once __DIR__ . '/auth-ui.php';
+auth_page_start(
+    'Verify Recovery',
+    'Password recovery',
+    'Enter your reset code',
+    'We sent a six-digit verification code to ' . $email . '.',
+    'fa-shield-halved',
+    'Sign in',
+    'login.php'
+);
+$resend_wait = max(0, ($_SESSION['reset_otp_resend_after'] ?? 0) - time());
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify Recovery | Mutya Rice Mill</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: { extend: { colors: { primary: "#064E3B", accent: "#FACC15" }, fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] } } }
-        };
-    </script>
-</head>
-<body class="bg-white min-h-screen antialiased text-slate-900">
-    <div class="flex flex-col md:flex-row min-h-screen w-full">
-        <div class="w-full md:w-5/12 lg:w-[55%] relative h-[30vh] md:h-screen overflow-hidden">
-            <img src="../public/assets/img/iconmutya.jpg" class="absolute inset-0 w-full h-full object-cover">
-            <div class="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/20 to-black/40 p-6 md:p-16 flex flex-col justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 bg-accent rounded-lg flex items-center justify-center shadow-lg text-xl">🌾</div>
-                    <span class="text-white font-extrabold tracking-widest uppercase">Mutya Rice Mill</span>
-                </div>
-                <h1 class="text-white text-3xl md:text-5xl font-extrabold leading-tight">Identity <br> <span class="text-accent italic">Verification.</span></h1>
-            </div>
-        </div>
-
-        <div class="w-full md:w-7/12 lg:w-[45%] p-8 md:p-24 flex flex-col justify-center bg-white">
-            <div class="max-w-sm mx-auto w-full">
-                <div class="mb-8">
-                    <h2 class="text-2xl font-extrabold text-slate-900">Enter Code</h2>
-                    <p class="text-slate-500 text-sm mt-2">Sent to <span class="text-primary font-bold"><?php echo htmlspecialchars($_SESSION['reset_email']); ?></span></p>
-                </div>
-
-                <?php if ($error): ?>
-                    <div class="mb-6 p-4 bg-red-50 border border-red-100 text-red-600 text-xs font-bold rounded-xl flex items-center gap-2">
-                        <i class='bx bx-error-circle text-lg'></i> <?php echo $error; ?>
-                    </div>
-                <?php endif; ?>
-
-                <?php if ($success): ?>
-                    <div class="mb-6 p-4 bg-green-50 border border-green-100 text-green-600 text-xs font-bold rounded-xl flex items-center gap-2">
-                        <i class='bx bx-check-circle text-lg'></i> <?php echo $success; ?>
-                    </div>
-                <?php endif; ?>
-
-                <form action="" method="POST" class="space-y-6">
-                    <div class="grid grid-cols-6 gap-2" id="otp-container">
-                        <?php for($i=0; $i<6; $i++): ?>
-                        <input type="text" name="otp[]" maxlength="1" required 
-                               class="w-full h-12 md:h-14 text-center text-lg font-bold bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-primary transition-all">
-                        <?php endfor; ?>
-                    </div>
-                    <button type="submit" class="w-full bg-primary hover:bg-[#053d2e] text-white py-4 rounded-xl font-bold shadow-lg flex items-center justify-center gap-2 transition-all">
-                        Verify Code <i class='bx bx-check-shield text-xl'></i>
-                    </button>
-                </form>
-
-                <div class="mt-8 text-center">
-                    <p class="text-xs text-slate-500 font-medium">
-                        Didn't get the code? 
-                        <span id="timer-container" class="hidden">Wait <span id="timer">60</span>s to resend</span>
-                        <a href="?resend=1" id="resend-link" class="text-primary font-bold hover:underline">Resend Code</a>
-                    </p>
-                    <div class="mt-4">
-                        <a href="forgot_password.php" class="text-[10px] text-slate-400 font-bold uppercase tracking-widest hover:text-primary">Change Email</a>
-                    </div>
-                </div>
-            </div>
-        </div>
+<?php if ($error !== ''): ?>
+    <div class="auth-alert auth-alert-error" role="alert">
+        <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+        <?php echo auth_ui_escape($error); ?>
     </div>
+<?php endif; ?>
 
-    <script>
-        // OTP input focus shifting
-        const inputs = document.querySelectorAll('#otp-container input');
-        inputs.forEach((input, index) => {
-            input.addEventListener('input', (e) => {
-                if (e.target.value.length === 1 && index < inputs.length - 1) inputs[index + 1].focus();
-            });
-            input.addEventListener('keydown', (e) => {
-                if (e.key === "Backspace" && index > 0 && e.target.value === "") inputs[index - 1].focus();
-            });
+<?php if ($success !== ''): ?>
+    <div class="auth-alert auth-alert-success" role="status">
+        <i class="fas fa-circle-check" aria-hidden="true"></i>
+        <?php echo auth_ui_escape($success); ?>
+    </div>
+<?php endif; ?>
+
+<form action="" method="POST" class="auth-form">
+    <input type="hidden" name="action" value="verify">
+    <div class="auth-otp-grid" id="otp-container" aria-label="Six-digit verification code">
+        <?php for ($i = 0; $i < 6; $i++): ?>
+            <input class="auth-otp-input" type="text" name="otp[]" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="one-time-code" aria-label="Code digit <?php echo $i + 1; ?>" required>
+        <?php endfor; ?>
+    </div>
+    <button class="auth-button" type="submit">Verify code <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+</form>
+
+<div class="auth-switch">
+    Didn't get the code?
+    <span id="timer-container" <?php echo $resend_wait === 0 ? 'hidden' : ''; ?>> Wait <span id="timer"><?php echo $resend_wait; ?></span>s to resend</span>
+    <form action="" method="POST" class="auth-resend-form">
+        <input type="hidden" name="action" value="resend">
+        <button class="auth-link" type="submit" id="resend-link" <?php echo $resend_wait > 0 ? 'disabled' : ''; ?>>Resend code</button>
+    </form>
+    <p><a href="forgot_password.php">Change email</a></p>
+</div>
+
+<script>
+    const inputs = document.querySelectorAll('#otp-container input');
+    inputs.forEach((input, index) => {
+        input.addEventListener('input', (event) => {
+            event.target.value = event.target.value.replace(/\D/g, '').slice(0, 1);
+            if (event.target.value && index < inputs.length - 1) inputs[index + 1].focus();
         });
+        input.addEventListener('keydown', (event) => {
+            if (event.key === 'Backspace' && index > 0 && event.target.value === '') inputs[index - 1].focus();
+        });
+        input.addEventListener('paste', (event) => {
+            const pasted = (event.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, inputs.length);
+            if (!pasted) return;
+            event.preventDefault();
+            pasted.split('').forEach((digit, digitIndex) => {
+                if (inputs[digitIndex]) inputs[digitIndex].value = digit;
+            });
+            inputs[Math.min(pasted.length, inputs.length) - 1].focus();
+        });
+    });
 
-        // Simple Countdown for Resend
-        let timeLeft = 60;
-        const resendLink = document.getElementById('resend-link');
-        const timerContainer = document.getElementById('timer-container');
-        const timerDisplay = document.getElementById('timer');
+    const resendLink = document.getElementById('resend-link');
+    const timerContainer = document.getElementById('timer-container');
+    const timerDisplay = document.getElementById('timer');
+    let timeLeft = Number(timerDisplay.textContent);
+    if (timeLeft > 0) {
+        timerContainer.hidden = false;
+        const countdown = setInterval(() => {
+            timeLeft -= 1;
+            timerDisplay.textContent = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                timerContainer.hidden = true;
+                resendLink.disabled = false;
+            }
+        }, 1000);
+    }
+</script>
 
-        // Check kung kakahit lang ng resend
-        if (window.location.search.includes('resend=1')) {
-            resendLink.classList.add('hidden');
-            timerContainer.classList.remove('hidden');
-            
-            const countdown = setInterval(() => {
-                timeLeft--;
-                timerDisplay.innerText = timeLeft;
-                if (timeLeft <= 0) {
-                    clearInterval(countdown);
-                    resendLink.classList.remove('hidden');
-                    timerContainer.classList.add('hidden');
-                }
-            }, 1000);
-        }
-    </script>
-</body>
-</html>
+<?php auth_page_end(); ?>

@@ -1,0 +1,38 @@
+<?php
+declare(strict_types=1);
+
+// Import employees from an Excel file (admin/import.php).
+return [
+    'import.title' => 'Import employees',
+    'import.subtitle' => 'Add many employees at once from an Excel file.',
+    'import.steps' => 'Import steps',
+    'import.step_upload' => 'Upload',
+    'import.step_check' => 'Check',
+    'import.step_done' => 'Done',
+    'import.upload_title' => 'Upload the Excel file',
+    'import.file' => 'Excel file (.xlsx)',
+    'import.file_help' => 'Up to {max} rows per file.',
+    'import.check_file' => 'Check file',
+    'import.how_title' => 'How it works',
+    'import.how_1' => 'Download the template and fill in one row per employee.',
+    'import.how_2' => 'Every row is checked first. Nothing is created until you confirm.',
+    'import.how_3' => 'Each new employee gets an invite email to set their password.',
+    'import.columns_label' => 'Columns in the template:',
+    'import.download_template' => 'Download template',
+    'import.check_title' => 'Check result',
+    'import.all_valid' => 'All rows are ready to import.',
+    'import.some_invalid' => '{valid} row(s) are ready. {invalid} row(s) have problems and must be fixed in the file.',
+    'import.line' => 'Row',
+    'import.result' => 'Result',
+    'import.ready' => 'Ready',
+    'import.upload_again' => 'Upload another file',
+    'import.create_n' => 'Create {n} employee(s)',
+    'import.confirm_text' => 'Create {n} employee(s) and send their invite emails?',
+    'import.err_too_many' => 'The file has too many rows. The limit is {max} rows per file.',
+    'import.err_bad_file' => 'The file could not be read. Use the Excel template and try again.',
+    'import.err_columns' => 'These columns are missing: {columns}.',
+    'import.err_empty' => 'The file has no rows to import.',
+    'import.err_duplicate' => 'This email is already used on row {line} of the file.',
+    'import.done' => 'Created {created} employee(s). Skipped {skipped}.',
+    'import.mail_failed' => 'The invite could not be sent to {n} employee(s). Resend them from the employee page.',
+];

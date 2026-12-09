@@ -1,3 +1,8 @@
 .env
 assets/uploads/leaves/
 Desktop/
+storage/
+
+# End-to-end test artifacts (see tests/e2e/README.md)
+tests/e2e/node_modules/
+tests/e2e/output/

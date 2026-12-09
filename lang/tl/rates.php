@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+
+// Mga mensahe ng validation para sa government rates na ilalagay ng Owner (lib/GovRates.php).
+return [
+    'rates.err_agency' => 'Pumili ng tamang ahensya.',
+    'rates.err_field' => 'Kulang o hindi numero ang halaga ng {field}.',
+    'rates.err_rate' => 'Hindi maaaring higit sa 1 ang rate na {field} (gamitin ang 0.045 para sa 4.5%).',
+    'rates.err_range' => 'Hindi maaaring mas mataas ang minimum kaysa sa maximum, at dapat higit sa zero ang step.',
+    'rates.err_brackets' => 'Maglagay ng kahit isang tax bracket, nakaayos mula pinakamababa hanggang pinakamataas at walang nagsasapawan.',
+    'rates.subtitle' => 'Mga table ng government contribution at withholding, bawat isa may effective date.',
+    'rates.agency_sss' => 'SSS',
+    'rates.agency_sss_help' => 'Mga bracket ng buwanang salary credit at contribution rate.',
+    'rates.agency_philhealth' => 'PhilHealth',
+    'rates.agency_philhealth_help' => 'Premium rate at pinakamababa at pinakamataas na base salary.',
+    'rates.agency_pagibig' => 'Pag-IBIG',
+    'rates.agency_pagibig_help' => 'Rate ng empleyado at kumpanya na may buwanang cap.',
+    'rates.agency_bir' => 'BIR withholding tax',
+    'rates.agency_bir_help' => 'Semi-monthly na tax bracket.',
+    'rates.none_title' => 'Wala pang table',
+    'rates.none_text' => 'Hilingin sa Owner na ilagay ang kasalukuyang table.',
+    'rates.col_effective' => 'Epektibo mula',
+    'rates.col_notes' => 'Tala',
+    'rates.col_verified' => 'Na-verify',
+    'rates.show_values' => 'Ipakita ang mga halaga',
+    'rates.not_verified' => 'Hindi pa na-verify',
+    'rates.mark_verified' => 'Markahan bilang na-verify',
+    'rates.verify_confirm' => 'Kinukumpirma mong tugma ito sa opisyal na source?',
+    'rates.verified_ok' => 'Namarkahang na-verify ang table.',
+    'rates.unverified_title' => 'Kailangang suriin ang mga table',
+    'rates.unverified_text' => '{count} table ang hindi pa na-verify sa opisyal na source. I-verify bago ang unang payroll.',
+    'rates.last_verified' => 'Huling na-verify',
+    'rates.never_verified' => 'Hindi pa kailanman na-verify.',
+    'rates.official_note' => 'I-check ang bawat table sa opisyal na SSS, PhilHealth, Pag-IBIG, at BIR bago mo ito gamitin.',
+];

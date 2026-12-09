@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+
+// My attendance page for employees (employee/attendance.php).
+return [
+    'myatt.subtitle' => 'Bawat punch at ang estado ng bawat araw. Humiling ng ayos kapag may nawawalang punch.',
+    'myatt.sections' => 'Mga seksyon ng attendance',
+    'myatt.tab_days' => 'Mga araw',
+    'myatt.tab_fix' => 'Ayusin ang nawawalang punch',
+    'myatt.sent_ok' => 'Naipadala na ang request mo sa aprubador.',
+    'myatt.stat_ot' => 'Aprubadong overtime',
+    'myatt.prev_month' => 'Nakaraang buwan',
+    'myatt.this_month' => 'Ngayong buwan',
+    'myatt.next_month' => 'Susunod na buwan',
+    'myatt.days_title' => 'Araw-araw',
+    'myatt.days_help' => 'Ang mga kulay-abong hanay ay rest day, day off, o mga araw na hindi pa dumarating.',
+    'myatt.col_shift' => 'Shift',
+    'myatt.col_ot' => 'Overtime',
+    'myatt.no_record' => 'Walang record',
+    'myatt.fix_title' => 'Humiling ng pagwawasto',
+    'myatt.fix_help' => 'Gamitin ito kapag nakalimutan mong mag-punch, o hindi naitala ng device ang punch mo.',
+    'myatt.reason_help' => 'Hindi bababa sa 5 karakter. Sabihin kung ano ang nangyari.',
+    'myatt.evidence_help' => 'Opsyonal. Larawan o PDF, hanggang 8 MB, halimbawa tala mula sa supervisor mo.',
+    'myatt.send_request' => 'Ipadala ang request',
+    'myatt.fix_rules_title' => 'Paano ito gumagana',
+    'myatt.fix_rule_1' => 'Humiling sa loob ng {hours} oras pagkatapos ng nakatakdang tapos ng shift mo.',
+    'myatt.fix_rule_2' => 'Ang Admin ang nagpapasya sa request mo. Ang Owner ang nagpapasya sa request ng mga Admin.',
+    'myatt.fix_rule_3' => 'Hindi na mababago ang mga araw sa tapos nang payroll period. Makipag-ugnayan sa Finance kung kailangang buksan muli ang period.',
+    'myatt.my_requests' => 'Mga request ko',
+    'myatt.my_requests_help' => 'Ang estado ng bawat pagwawasto na hiniling mo.',
+    'myatt.no_requests' => 'Wala pang request',
+    'myatt.no_requests_text' => 'Lalabas dito ang mga request mo sa pagwawasto.',
+    'myatt.filed_when' => 'Inihain {when}',
+    'myatt.decision_note' => 'Tala: {note}',
+];
